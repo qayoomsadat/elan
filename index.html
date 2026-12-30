@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>اعلان | بازار آنلاین افغانستان</title>
+<script src="https://jsdelivr.net"></script>
 <style>
 :root{--ink:#17212b;--muted:#687582;--line:#e5eaf0;--brand:#176b52;--soft:#edf7f2;--bg:#f7f9fb}
 *{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
@@ -14,6 +15,7 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
 nav{display:flex;gap:18px;align-items:center}a{color:inherit;text-decoration:none;font-size:14px}
 .lang{border:1px solid var(--line);border-radius:9px;padding:9px;background:white}
 .primary{background:var(--brand);color:#fff;border:0;border-radius:10px;padding:11px 17px;font-weight:bold;cursor:pointer}
+.primary:hover{opacity:0.92}
 .hero{padding:48px 20px 32px;background:linear-gradient(135deg,#eaf6f0,#f7fbf9)}
 .hero .wrap{text-align:center}.hero h1{font-size:32px;margin:0 0 12px}.hero p{color:var(--muted);margin:0 0 24px}
 .search{max-width:760px;margin:auto;display:flex;gap:8px;background:white;padding:8px;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 25px #183b2b0d}
@@ -21,7 +23,8 @@ nav{display:flex;gap:18px;align-items:center}a{color:inherit;text-decoration:non
 main{max-width:1100px;margin:28px auto;padding:0 20px}
 .section-head{display:flex;justify-content:space-between;align-items:center;margin:28px 0 16px}.section-head h2{font-size:20px;margin:0}
 .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.cat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:17px;display:flex;align-items:center;gap:12px}
+.cat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:17px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:0.2s}
+.cat:hover,.cat.active{border-color:var(--brand);background:var(--soft)}
 .ico{font-size:25px;background:var(--soft);width:45px;height:45px;display:grid;place-items:center;border-radius:12px}
 .cat strong{display:block;font-size:14px}.cat small{color:var(--muted);font-size:11px}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
@@ -29,6 +32,14 @@ main{max-width:1100px;margin:28px auto;padding:0 20px}
 .photo{height:145px;background:#edf1f4;display:grid;place-items:center;color:#89949e;font-size:34px}
 .info{padding:13px}.info h3{font-size:15px;margin:0 0 10px}.price{font-weight:bold;color:var(--brand)}.meta{font-size:11px;color:var(--muted);margin-top:9px}
 footer{margin-top:50px;background:#172b25;color:#e8f2ed;padding:25px;text-align:center;font-size:12px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:10;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.modal-box{background:#fff;border-radius:16px;max-width:440px;width:100%;padding:22px;box-shadow:0 15px 40px rgba(0,0,0,0.2)}
+.modal-box h3{margin:0 0 16px;color:var(--brand)}
+.field{margin-bottom:12px}.field label{display:block;font-size:13px;margin-bottom:5px;color:var(--muted)}
+.field input,.field select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.btn-cancel{background:#eee;color:#333;border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
 @media(max-width:720px){nav a{display:none}.cats{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:25px}.search{flex-wrap:wrap}.search input{flex-basis:100%}}
 @media(max-width:430px){.cards{grid-template-columns:1fr}.top{gap:8px}.logo{font-size:23px}}
 </style>
@@ -37,31 +48,125 @@ footer{margin-top:50px;background:#172b25;color:#e8f2ed;padding:25px;text-align:
 <header><div class="wrap top">
  <div><div class="logo">اعلان</div><div class="tag">بازار آنلاین افغانستان</div></div>
  <nav><a href="#categories">دسته‌بندی‌ها</a><a href="#latest">آگهی‌های تازه</a><a href="#about">درباره ما</a></nav>
- <div style="display:flex;gap:8px;align-items:center"><select class="lang" aria-label="زبان"><option>دری</option><option>پښتو</option><option>English</option></select><button class="primary" onclick="alert('در نسخه کامل، فرم ثبت آگهی فعال می‌شود.')">ثبت آگهی</button></div>
+ <div style="display:flex;gap:8px;align-items:center">
+  <select class="lang" aria-label="زبان"><option>دری</option><option>پښتو</option><option>English</option></select>
+  <button class="primary" onclick="openModal()">+ ثبت آگهی</button>
+ </div>
 </div></header>
+
 <section class="hero"><div class="wrap">
  <h1>هر چیزی را پیدا کن، هر چیزی را اعلان کن</h1>
  <p>خرید و فروش آسان در سراسر افغانستان</p>
- <div class="search"><input placeholder="دنبال چه چیزی می‌گردید؟"><select><option>همه ولایت‌ها</option><option>کابل</option><option>هرات</option><option>بلخ</option><option>قندهار</option><option>پروان</option></select><button class="primary" onclick="alert('جست‌وجو در نسخه آزمایشی نمایشی است.')">جست‌وجو</button></div>
+ <div class="search">
+  <input id="searchInput" placeholder="دنبال چه چیزی می‌گردید؟">
+  <select id="cityFilter">
+   <option value="">همه ولایت‌ها</option>
+   <option value="کابل">کابل</option>
+   <option value="هرات">هرات</option>
+   <option value="بلخ">بلخ</option>
+   <option value="قندهار">قندهار</option>
+   <option value="پروان">پروان</option>
+  </select>
+  <button class="primary" onclick="loadAds()">جست‌وجو</button>
+ </div>
 </div></section>
+
 <main>
- <div class="section-head" id="categories"><h2>دسته‌بندی‌ها</h2><span class="tag">همه نیازهای شما در یک‌جا</span></div>
+ <div class="section-head" id="categories"><h2>دسته‌بندی‌ها</h2><span class="tag" style="cursor:pointer;color:var(--brand)" onclick="filterCategory('')">نمایش همه</span></div>
  <div class="cats">
-  <div class="cat"><div class="ico">🚗</div><div><strong>موتر و وسایط</strong><small>موتر، موترسایکل و پرزه</small></div></div>
-  <div class="cat"><div class="ico">🏠</div><div><strong>املاک</strong><small>خانه، زمین و کرایه</small></div></div>
-  <div class="cat"><div class="ico">📱</div><div><strong>موبایل و تکنالوژی</strong><small>موبایل و کمپیوتر</small></div></div>
-  <div class="cat"><div class="ico">👕</div><div><strong>لباس و کفش</strong><small>پوشاک و لوازم</small></div></div>
-  <div class="cat"><div class="ico">💼</div><div><strong>کاریابی</strong><small>استخدام و فرصت کاری</small></div></div>
-  <div class="cat"><div class="ico">🛠️</div><div><strong>خدمات</strong><small>خدمات و تعمیرات</small></div></div>
-  <div class="cat"><div class="ico">🌾</div><div><strong>زراعت و مالداری</strong><small>محصولات و حیوانات</small></div></div>
-  <div class="cat"><div class="ico">📦</div><div><strong>سایر اعلانات</strong><small>وسایل و اجناس دیگر</small></div></div>
+  <div class="cat" onclick="filterCategory('موتر و وسایط')"><div class="ico">🚗</div><div><strong>موتر و وسایط</strong><small>موتر، موترسایکل و پرزه</small></div></div>
+  <div class="cat" onclick="filterCategory('املاک')"><div class="ico">🏠</div><div><strong>املاک</strong><small>خانه، زمین و کرایه</small></div></div>
+  <div class="cat" onclick="filterCategory('موبایل و تکنالوژی')"><div class="ico">📱</div><div><strong>موبایل و تکنالوژی</strong><small>موبایل و کمپیوتر</small></div></div>
+  <div class="cat" onclick="filterCategory('لباس و کفش')"><div class="ico">👕</div><div><strong>لباس و کفش</strong><small>پوشاک و لوازم</small></div></div>
+  <div class="cat" onclick="filterCategory('کاریابی')"><div class="ico">💼</div><div><strong>کاریابی</strong><small>استخدام و فرصت کاری</small></div></div>
+  <div class="cat" onclick="filterCategory('خدمات')"><div class="ico">🛠️</div><div><strong>خدمات</strong><small>خدمات و تعمیرات</small></div></div>
+  <div class="cat" onclick="filterCategory('زراعت و مالداری')"><div class="ico">🌾</div><div><strong>زراعت و مالداری</strong><small>محصولات و حیوانات</small></div></div>
+  <div class="cat" onclick="filterCategory('سایر اعلانات')"><div class="ico">📦</div><div><strong>سایر اعلانات</strong><small>وسایل و اجناس دیگر</small></div></div>
  </div>
- <div class="section-head" id="latest"><h2>آگهی‌های تازه</h2><span class="tag">نمونه نمایشی</span></div>
- <div class="cards">
-  <article class="card"><div class="photo">📱</div><div class="info"><h3>موبایل هوشمند، تمیز و سالم</h3><div class="price">۸٬۵۰۰ افغانی</div><div class="meta">کابل · امروز</div></div></article>
-  <article class="card"><div class="photo">🛋️</div><div class="info"><h3>مبل دست‌دوم در وضعیت خوب</h3><div class="price">۱۲٬۰۰۰ افغانی</div><div class="meta">پروان · امروز</div></div></article>
-  <article class="card"><div class="photo">🏍️</div><div class="info"><h3>موترسایکل برای فروش</h3><div class="price">۳۵٬۰۰۰ افغانی</div><div class="meta">هرات · دیروز</div></div></article>
- </div>
+
+ <div class="section-head" id="latest"><h2>آگهی‌های تازه</h2><span class="tag" id="statusText">در حال بارگذاری...</span></div>
+ <div class="cards" id="adsContainer"></div>
 </main>
-<footer id="about">اعلان — بازار آنلاین افغانستان · دری | پښتو | English<br><br>این نسخه یک پیش‌نمایش طراحی است؛ ثبت آگهی و حساب کاربری هنوز به دیتابیس وصل نشده‌اند.</footer>
-</body></html>
+
+<div class="modal" id="adModal">
+ <div class="modal-box">
+  <h3>ثبت آگهی جدید</h3>
+  <form id="adForm" onsubmit="submitAd(event)">
+   <div class="field"><label>عنوان آگهی</label><input id="adTitle" required placeholder="مثلاً: موبایل سامسونگ A54"></div>
+   <div class="field"><label>دسته‌بندی</label>
+    <select id="adCategory">
+     <option>موتر و وسایط</option><option>املاک</option><option>موبایل و تکنالوژی</option>
+     <option>لباس و کفش</option><option>کاریابی</option><option>خدمات</option>
+     <option>زراعت و مالداری</option><option>سایر اعلانات</option>
+    </select>
+   </div>
+   <div class="field"><label>ولایت</label>
+    <select id="adCity">
+     <option>کابل</option><option>پروان</option><option>هرات</option><option>بلخ</option><option>قندهار</option>
+    </select>
+   </div>
+   <div class="field"><label>قیمت (افغانی)</label><input id="adPrice" type="number" required placeholder="مثلاً: 15000"></div>
+   <div class="field"><label>شماره تماس</label><input id="adPhone" required placeholder="07XXXXXXXX"></div>
+   <div class="modal-actions">
+    <button type="button" class="btn-cancel" onclick="closeModal()">انصراف</button>
+    <button type="submit" class="primary" id="saveBtn">ثبت در سایت</button>
+   </div>
+  </form>
+ </div>
+</div>
+
+<footer id="about">اعلان — بازار آنلاین افغانستان · دری | پښتو | English<br><br>متصل به دیتابیس زنده Supabase</footer>
+
+<script>
+const SUPABASE_URL = 'https://supabase.co';
+const SUPABASE_KEY = 'اینجا_کلید_عمومی_خود_را_بگذارید';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let selectedCategory = '';
+
+function openModal(){ document.getElementById('adModal').classList.add('open'); }
+function closeModal(){ document.getElementById('adModal').classList.remove('open'); }
+
+function filterCategory(cat){
+ selectedCategory = cat;
+ loadAds();
+}
+
+function getIcon(cat){
+ const map = {'موتر و وسایط':'🚗','املاک':'🏠','موبایل و تکنالوژی':'📱','لباس و کفش':'👕','کاریابی':'💼','خدمات':'🛠️','زراعت و مالداری':'🌾'};
+ return map[cat] || '📦';
+}
+
+async function loadAds(){
+ const container = document.getElementById('adsContainer');
+ const status = document.getElementById('statusText');
+ const search = document.getElementById('searchInput').value.trim();
+ const city = document.getElementById('cityFilter').value;
+
+ status.textContent = 'در حال دریافت اطلاعات...';
+ let query = db.from('ads').select('*').order('created_at', { ascending: false });
+
+ if(city) query = query.eq('city', city);
+ if(selectedCategory) query = query.eq('category', selectedCategory);
+ if(search) query = query.ilike('title', `%${search}%`);
+
+ const { data, error } = await query;
+
+ if(error){
+  status.textContent = 'خطا در اتصال به دیتابیس';
+  container.innerHTML = `<p style="color:red">خطا: ${error.message}</p>`;
+  return;
+ }
+
+ status.textContent = `${data.length} آگهی فعال`;
+ if(data.length === 0){
+  container.innerHTML = '<p style="color:var(--muted)">هنوز آگهی‌ای ثبت نشده است. اولین آگهی را ثبت کنید!</p>';
+  return;
+ }
+
+ container.innerHTML = data.map(ad => `
+  <article class="card">
+   <div class="photo">${getIcon(ad.category)}</div>
+   <div class="info">
+    <h3>${ad.title || 'بدون عنوان'}</h3>
+    <div class="price">${Number(ad.price || 0).toLocaleString('fa-AF')} افغانی</div>
