@@ -30,15 +30,15 @@ main{max-width:1100px;margin:28px auto;padding:0 20px}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
 .card{background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden}
 .photo{height:145px;background:#edf1f4;display:grid;place-items:center;color:#89949e;font-size:34px}
-.info{padding:13px}.info h3{font-size:15px;margin:0 0 10px}.price{font-weight:bold;color:var(--brand)}.meta{font-size:11px;color:var(--muted);margin-top:9px}
+.info{padding:13px}.info h3{font-size:15px;margin:0 0 8px}.desc{font-size:12px;color:var(--muted);margin:0 0 10px}.price{font-weight:bold;color:var(--brand)}.meta{font-size:11px;color:var(--muted);margin-top:9px}
 footer{margin-top:50px;background:#172b25;color:#e8f2ed;padding:25px;text-align:center;font-size:12px}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:10;align-items:center;justify-content:center;padding:16px}
 .modal.open{display:flex}
-.modal-box{background:#fff;border-radius:16px;max-width:440px;width:100%;padding:22px;box-shadow:0 15px 40px rgba(0,0,0,0.2)}
+.modal-box{background:#fff;border-radius:16px;max-width:440px;width:100%;padding:22px;box-shadow:0 15px 40px rgba(0,0,0,0.2);max-height:90vh;overflow-y:auto}
 .modal-box h3{margin:0 0 16px;color:var(--brand)}
-.field{margin-bottom:12px}.field label{display:block;font-size:13px;margin-bottom:5px;color:var(--muted)}
-.field input,.field select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit}
-.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.field{margin-bottom:11px}.field label{display:block;font-size:12px;margin-bottom:4px;color:var(--muted)}
+.field input,.field select,.field textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:9px;font:inherit}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
 .btn-cancel{background:#eee;color:#333;border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
 @media(max-width:720px){nav a{display:none}.cats{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:25px}.search{flex-wrap:wrap}.search input{flex-basis:100%}}
 @media(max-width:430px){.cards{grid-template-columns:1fr}.top{gap:8px}.logo{font-size:23px}}
@@ -93,6 +93,7 @@ footer{margin-top:50px;background:#172b25;color:#e8f2ed;padding:25px;text-align:
   <h3>ثبت آگهی جدید</h3>
   <form id="adForm" onsubmit="submitAd(event)">
    <div class="field"><label>عنوان آگهی</label><input id="adTitle" required placeholder="مثلاً: موبایل سامسونگ A54"></div>
+   <div class="field"><label>توضیحات</label><textarea id="adDesc" rows="2" required placeholder="مشخصات و وضعیت جنس را بنویسید..."></textarea></div>
    <div class="field"><label>دسته‌بندی</label>
     <select id="adCategory">
      <option>موتر و وسایط</option><option>املاک</option><option>موبایل و تکنالوژی</option>
@@ -101,11 +102,12 @@ footer{margin-top:50px;background:#172b25;color:#e8f2ed;padding:25px;text-align:
     </select>
    </div>
    <div class="field"><label>ولایت</label>
-    <select id="adCity">
+    <select id="adProvince">
      <option>کابل</option><option>پروان</option><option>هرات</option><option>بلخ</option><option>قندهار</option>
     </select>
    </div>
    <div class="field"><label>قیمت (افغانی)</label><input id="adPrice" type="number" required placeholder="مثلاً: 15000"></div>
+   <div class="field"><label>نام تماس‌گیرنده</label><input id="adName" placeholder="نام شما"></div>
    <div class="field"><label>شماره تماس</label><input id="adPhone" required placeholder="07XXXXXXXX"></div>
    <div class="modal-actions">
     <button type="button" class="btn-cancel" onclick="closeModal()">انصراف</button>
@@ -141,12 +143,12 @@ async function loadAds(){
  const container = document.getElementById('adsContainer');
  const status = document.getElementById('statusText');
  const search = document.getElementById('searchInput').value.trim();
- const city = document.getElementById('cityFilter').value;
+ const province = document.getElementById('cityFilter').value;
 
  status.textContent = 'در حال دریافت اطلاعات...';
  let query = db.from('ads').select('*').order('created_at', { ascending: false });
 
- if(city) query = query.eq('city', city);
+ if(province) query = query.eq('province', province);
  if(selectedCategory) query = query.eq('category', selectedCategory);
  if(search) query = query.ilike('title', `%${search}%`);
 
@@ -160,13 +162,3 @@ async function loadAds(){
 
  status.textContent = `${data.length} آگهی فعال`;
  if(data.length === 0){
-  container.innerHTML = '<p style="color:var(--muted)">هنوز آگهی‌ای ثبت نشده است. اولین آگهی را ثبت کنید!</p>';
-  return;
- }
-
- container.innerHTML = data.map(ad => `
-  <article class="card">
-   <div class="photo">${getIcon(ad.category)}</div>
-   <div class="info">
-    <h3>${ad.title || 'بدون عنوان'}</h3>
-    <div class="price">${Number(ad.price || 0).toLocaleString('fa-AF')} افغانی</div>
